@@ -174,6 +174,11 @@
       transform: scale(0.98);
     }
 
+    .primary-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
     .secondary-btn {
       width: 100%;
       margin-top: 10px;
@@ -318,7 +323,7 @@
     ];
 
     const app = document.getElementById("app");
-    let step = -1; // -1 = экран приветствия
+    let step = -1;
     let answers = [];
     let totalScore = 0;
 
@@ -431,7 +436,6 @@
         return;
       }
 
-      // Экран результата
       haptic("success");
       launchConfetti();
       const v = getVerdict(totalScore);
@@ -450,11 +454,15 @@
 
       document.getElementById("sendBtn").onclick = () => {
         haptic("medium");
+        const btn = document.getElementById("sendBtn");
+        btn.disabled = true;
+        btn.textContent = "Отправлено 💌";
+
         const payload = JSON.stringify({ answers, score: totalScore });
-        if (tg && tg.initData) {
-          tg.sendData(payload);
-        } else {
-          alert("В Telegram эти данные автоматически отправятся боту:\n" + payload);
+        if (tg && typeof tg.sendData === "function") {
+          try {
+            tg.sendData(payload);
+          } catch (e) {}
         }
       };
 
